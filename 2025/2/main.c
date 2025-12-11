@@ -1,31 +1,55 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include <string.h>
+#include <stdbool.h>
 #include <stdio.h>
 
 const char input[] = {
 #embed "input.txt"
 };
 
-int digits(int n) {
-  static int count = 0;
+size_t digits(size_t n) {
+  return n >= 10 ? digits(n / 10) + 1 : 1;
+}
 
-  if (n > 0) {
-    count += 1;
-    digits(n / 10);
+bool invalid(size_t n) {
+  size_t len = digits(n);
+
+  if (len % 2 == 1) return false;
+
+  char *s = malloc(len + 1);
+
+  snprintf(s, len + 1, "%ld", n);
+
+  bool ret = !memcmp(s, s + (len / 2), len / 2);
+
+  free(s);
+
+  return ret;
+}
+
+size_t check_range(size_t start, size_t end) {
+  size_t count = 0;
+
+  for (size_t i = start; i <= end; ++i) {
+    if (invalid(i)) {
+      count += i;
+    }
   }
 
   return count;
 }
 
-int a(void) {
-  int count = 0;
+size_t a(void) {
+  size_t count = 0;
 
-  for (int i = 0; i < sizeof(input); ++i) {
+  for (size_t i = 0; i < sizeof(input); ++i) {
     if (isdigit(input[i])) {
-      long start = atol(input+i);
+      size_t start = atol(input+i);
       char *sep = strchr(input + i, '-');
-      long end = atol(sep + 1);
+      size_t end = atol(sep + 1);
+
+      count += check_range(start, end);
 
       i = strchrnul(sep, ',') - input;
     }
@@ -35,5 +59,5 @@ int a(void) {
 }
 
 int main(void) {
-  printf("part 1: %d\n", a());
+  printf("part 1: %zu\n", a());
 }
