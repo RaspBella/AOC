@@ -28,7 +28,7 @@ bool invalid(size_t n) {
   return ret;
 }
 
-size_t check_range(size_t start, size_t end) {
+size_t check_range(size_t start, size_t end, bool (*invalid)(size_t)) {
   size_t count = 0;
 
   for (size_t i = start; i <= end; ++i) {
@@ -40,7 +40,7 @@ size_t check_range(size_t start, size_t end) {
   return count;
 }
 
-size_t a(void) {
+size_t driver(bool (*invalid)(size_t)) {
   size_t count = 0;
 
   for (size_t i = 0; i < sizeof(input); ++i) {
@@ -49,7 +49,7 @@ size_t a(void) {
       char *sep = strchr(input + i, '-');
       size_t end = atol(sep + 1);
 
-      count += check_range(start, end);
+      count += check_range(start, end, invalid);
 
       i = strchrnul(sep, ',') - input;
     }
@@ -58,6 +58,15 @@ size_t a(void) {
   return count;
 }
 
+
+
+bool new_invalid(size_t n) {
+}
+
+
+
 int main(void) {
-  printf("part 1: %zu\n", a());
+  printf("part 1: %zu\n", driver(invalid));
+
+  printf("part 2: %zu\n", driver(new_invalid));
 }
