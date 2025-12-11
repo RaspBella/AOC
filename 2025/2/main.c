@@ -23,13 +23,11 @@ int a(void) {
 
   for (int i = 0; i < sizeof(input); ++i) {
     if (isdigit(input[i])) {
-      int start = atoi(input+i);
+      long start = atol(input+i);
       char *sep = strchr(input + i, '-');
-      int end = atoi(sep + 1);
+      long end = atol(sep + 1);
 
-      i = sep - input + digits(end) + 2;
-
-      printf("start = %d, end = %d\n", start, end);
+      i = strchrnul(sep, ',') - input;
     }
   }
 
