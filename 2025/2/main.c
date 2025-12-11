@@ -61,6 +61,35 @@ size_t driver(bool (*invalid)(size_t)) {
 
 
 bool new_invalid(size_t n) {
+  size_t len = digits(n);
+
+  if (len == 1) return false;
+
+  char *s = malloc(len + 1);
+
+  snprintf(s, len + 1, "%zu", n);
+
+  bool ret = false;
+
+  for (size_t i = len; i >= 2; --i) {
+    if (len % i == 0) {
+      bool matching = true;
+
+      for (size_t j = 1; j < i; ++j) {
+        if (memcmp(s, s + (j * (len / i)), len / i)) matching = false;
+      }
+
+      if (matching) {
+        ret = true;
+
+        break;
+      }
+    }
+  }
+
+  free(s);
+
+  return ret;
 }
 
 
