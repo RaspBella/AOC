@@ -42,8 +42,52 @@ size_t driver(size_t (*mj)(char*)) {
 
 
 
+struct slice {
+  char *s;
+  size_t start;
+  size_t end;
+};
+
+size_t power(size_t b, size_t e) {
+  if (e == 0) return 1;
+
+  return b * power(b, e - 1);
+}
+
+unsigned find_max_digit(struct slice *slice) {
+  unsigned max = 0;
+
+  for (size_t i = slice->start; i < slice->end; ++i) {
+    unsigned digit = CTOD(slice->s[i]);
+
+    if (digit > max) {
+      max = digit;
+
+      slice->start = i + 1;
+    }
+  }
+
+  return max;
+}
+
 size_t even_more_joltage(char *bank) {
-  return 0;
+  size_t max = 0;
+
+  struct slice slice = {
+    .s = bank,
+    .start = 0,
+    .end = strlen(bank) - 11
+  };
+
+  for (int i = 11; i >= 0; --i) {
+    unsigned max_digit = 0;
+
+    max += find_max_digit(&slice) * power(10, i);
+
+    slice.end++;
+  }
+
+  return max;
 }
 
 
