@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 
 char input[] = {
 #embed "input.txt"
@@ -39,7 +40,7 @@ void print_grid(char grid[rows][cols]) {
 
 
 
-size_t a(char grid[rows][cols]) {
+size_t find_movable_rolls(char grid[rows][cols], bool remove) {
   size_t rolls = 0;
 
   for (size_t i = 1; i < rows - 1; ++i) {
@@ -55,12 +56,35 @@ size_t a(char grid[rows][cols]) {
           }
         }
 
-        if (count < 4) rolls++;
+        if (count < 4) {
+          rolls++;
+
+          if (remove) grid[i][j] = '.';
+        }
       }
     }
   }
 
   return rolls;
+}
+
+
+
+size_t a(char grid[rows][cols]) {
+  return find_movable_rolls(grid, false);
+}
+
+
+
+size_t b(char grid[rows][cols]) {
+  size_t total = 0;
+  size_t count;
+
+  while ((count = find_movable_rolls(grid, true))) {
+    total += count;
+  }
+
+  return total;
 }
 
 
@@ -84,4 +108,6 @@ int main(void) {
   // print_grid(grid); // check grid is sane
 
   printf("part 1: %zu\n", a(grid));
+
+  printf("part 2: %zu\n", b(grid));
 }
